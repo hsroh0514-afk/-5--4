@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 알림 분류 시스템</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+    color:white;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:40px;
+    font-size:48px;
+}
+
+.container{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.section{
+    text-align:center;
+}
+
+.main-btn{
+    border:none;
+    border-radius:18px;
+    padding:16px 24px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-bottom:15px;
+    color:white;
+    width:240px;
+}
+
+.red{background:#ef4444;}
+.blue{background:#3b82f6;}
+.gray{background:#6b7280;}
+
+.small-btn{
+    margin-top:10px;
+    padding:10px 14px;
+    border:none;
+    border-radius:12px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.phone{
+    width:260px;
+    height:520px;
+    background:#111;
+    border:8px solid #333;
+    border-radius:40px;
+    margin-top:20px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 0 30px rgba(0,0,0,0.5);
+}
+
+.lock-screen{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,#1e3a8a,#0f172a);
+    padding:20px;
+    overflow:hidden;
+}
+
+.time{
+    text-align:center;
+    font-size:50px;
+    margin-top:30px;
+    font-weight:bold;
+}
+
+.date{
+    text-align:center;
+    color:#d1d5db;
+    margin-bottom:30px;
+}
+
+.notifications{
+    margin-top:15px;
+}
+
+.notification{
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(10px);
+    border-radius:18px;
+    padding:13px;
+    margin-top:-8px;
+    text-align:left;
+    animation:slideDown 0.35s ease;
+    border:1px solid rgba(255,255,255,0.12);
+}
+
+.notification-title{
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+.desc{
+    color:#d1d5db;
+    margin-top:12px;
+    width:240px;
+}
+
+@keyframes slideDown{
+    from{
+        transform:translateY(-25px);
+        opacity:0;
+    }
+    to{
+        transform:translateY(0);
+        opacity:1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>AI 스마트 알림 분류 시스템</h1>
+
+<div class="container">
+
+    <!-- 긴급 -->
+    <div class="section">
+        <button class="main-btn red" id="urgent-btn" onclick="urgentAlert()">
+            긴급 알림 (0)
+        </button>
+
+        <div class="desc">
+            긴급 알림은 즉시 잠금화면에 표시됨
+        </div>
+
+        <div class="phone">
+            <div class="lock-screen">
+                <div class="time">09:41</div>
+                <div class="date">2026년 5월 28일</div>
+
+                <div id="urgent-screen" class="notifications"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 일반 -->
+    <div class="section">
+        <button class="main-btn blue" id="normal-btn" onclick="normalAlert()">
+            일반 알림 (0)
+        </button>
+
+        <br>
+
+        <button class="small-btn" onclick="passThreeHours()">
+            3시간 경과
+        </button>
+
+        <div class="desc">
+            일반 알림은 일정 시간 후 묶어서 표시됨
+        </div>
+
+        <div class="phone">
+            <div class="lock-screen">
+                <div class="time">09:41</div>
+                <div class="date">2026년 5월 28일</div>
+
+                <div id="normal-screen" class="notifications"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 불필요 -->
+    <div class="section">
+        <button class="main-btn gray" id="spam-btn" onclick="spamAlert()">
+            불필요 알림 (0)
+        </button>
+
+        <div class="desc">
+            불필요 알림은 차단되어 표시되지 않음
+        </div>
+
+        <div class="phone">
+            <div class="lock-screen">
+                <div class="time">09:41</div>
+                <div class="date">2026년 5월 28일</div>
+
+                <div id="spam-screen"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+let urgentCount = 0;
+let normalCount = 0;
+let spamCount = 0;
+
+const urgentSources = [
+    "엄마",
+    "아빠",
+    "충남대학교",
+    "충남대학교 기숙사"
+];
+
+const normalSources = [
+    "인스타그램",
+    "카카오톡",
+    "유튜브"
+];
+
+function randomItem(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function urgentAlert(){
+
+    urgentCount++;
+
+    document.getElementById("urgent-btn").innerText =
+        `긴급 알림 (${urgentCount})`;
+
+    const source = randomItem(urgentSources);
+
+    const notification = document.createElement("div");
+    notification.className = "notification";
+
+    notification.innerHTML = `
+        <div class="notification-title">🚨 ${source}</div>
+        <div>긴급한 연락이 도착했습니다.</div>
+    `;
+
+    document.getElementById("urgent-screen")
+        .prepend(notification);
+}
+
+function normalAlert(){
+
+    normalCount++;
+
+    document.getElementById("normal-btn").innerText =
+        `일반 알림 (${normalCount})`;
+}
+
+function spamAlert(){
+
+    spamCount++;
+
+    document.getElementById("spam-btn").innerText =
+        `불필요 알림 (${spamCount})`;
+}
+
+function passThreeHours(){
+
+    const screen = document.getElementById("normal-screen");
+
+    screen.innerHTML = "";
+
+    for(let i=0; i<normalCount; i++){
+
+        const source = randomItem(normalSources);
+
+        const notification = document.createElement("div");
+        notification.className = "notification";
+
+        notification.innerHTML = `
+            <div class="notification-title">📩 ${source}</div>
+            <div>새로운 일반 알림이 도착했습니다.</div>
+        `;
+
+        screen.prepend(notification);
+    }
+
+    normalCount = 0;
+
+    document.getElementById("normal-btn").innerText =
+        `일반 알림 (${normalCount})`;
+}
+
+</script>
+
+</body>
+</html>
